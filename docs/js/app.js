@@ -1,0 +1,48 @@
+// Hash router.
+import { $, $$, esc } from './ui.js';
+import { home } from './views/home.js';
+import { learn, review, practice } from './views/learn.js';
+import { gen } from './views/gen.js';
+import { roots, rootPage, wordPage, search, book } from './views/browse.js';
+
+const routes = [
+  [/^\/?$/, home, 'home'],
+  [/^\/learn$/, learn, 'home'],
+  [/^\/review$/, review, 'home'],
+  [/^\/practice$/, practice, 'home'],
+  [/^\/gen$/, gen, 'gen'],
+  [/^\/roots$/, roots, 'roots'],
+  [/^\/r\/(.+)$/, rootPage, 'roots'],
+  [/^\/w\/(.+)$/, wordPage, 'search'],
+  [/^\/search$/, search, 'search'],
+  [/^\/book$/, book, 'book'],
+];
+
+let cleanup = null;
+
+async function render() {
+  const raw = location.hash.replace(/^#/, '') || '/';
+  const [path, query = ''] = raw.split('?');
+  const params = new URLSearchParams(query);
+  const view = $('#view');
+  if (typeof cleanup === 'function') cleanup();
+  cleanup = null;
+  for (const [re, fn, nav] of routes) {
+    const m = path.match(re);
+    if (!m) continue;
+    $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
+    view.innerHTML = '<div class="empty"><span class="spin"></span></div>';
+    try {
+      cleanup = await fn(view, decodeURIComponent(m[1] || ''), params);
+    } catch (e) {
+      console.error(e);
+      view.innerHTML = `<div class="empty err">出错了：${esc(e.message)}<br><a class="link" href="#/">回首页</a></div>`;
+    }
+    if (!params.has('keep')) window.scrollTo(0, 0);
+    return;
+  }
+  view.innerHTML = '<div class="empty">没有这个页面。<a class="link" href="#/">回首页</a></div>';
+}
+
+addEventListener('hashchange', render);
+render();

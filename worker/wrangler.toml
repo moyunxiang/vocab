@@ -1,0 +1,35 @@
+name = "vocab-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Same domain as the GitHub Pages site, so the page calls /vocab/api/* with no CORS.
+# Everything else under /vocab/* falls through to GitHub Pages.
+[[routes]]
+pattern = "moyunxiang.com/vocab/api/*"
+zone_name = "moyunxiang.com"
+
+[ai]
+binding = "AI"
+
+[vars]
+# Fallback chain: the first model that returns valid JSON wins.
+MODELS = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "REPLACE_WITH_KV_ID"
+
+# Per-IP limits (per Cloudflare location, approximate).
+[[ratelimits]]
+name = "RL_GEN"
+namespace_id = "7301"
+simple = { limit = 8, period = 60 }
+
+[[ratelimits]]
+name = "RL_EXPLAIN"
+namespace_id = "7302"
+simple = { limit = 30, period = 60 }
+
+[observability]
+enabled = true
