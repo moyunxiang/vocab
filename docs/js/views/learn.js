@@ -1,7 +1,7 @@
 // Learn new words, review due words, quiz.
-import { loadList, getWord, getWords } from '../data.js';
-import * as store from '../store.js';
-import { esc, $, cardHTML, speak, toast, shortZh, loadExplain, stopSpeak } from '../ui.js';
+import { loadList, getWord, getWords } from '../data.js?v=fb6fd0b9';
+import * as store from '../store.js?v=fb6fd0b9';
+import { esc, $, cardHTML, speak, toast, shortZh, loadExplain, stopSpeak } from '../ui.js?v=fb6fd0b9';
 
 const LABEL = { 0: '不认识', 3: '模糊', 5: '认识' };
 

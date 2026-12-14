@@ -1,6 +1,6 @@
-import { loadListMeta, loadList, getWords } from '../data.js';
-import * as store from '../store.js';
-import { esc, $, $$, toast } from '../ui.js';
+import { loadListMeta, loadList, getWords } from '../data.js?v=fb6fd0b9';
+import * as store from '../store.js?v=fb6fd0b9';
+import { esc, $, $$, toast } from '../ui.js?v=fb6fd0b9';
 
 export async function home(view) {
   const meta = await loadListMeta();

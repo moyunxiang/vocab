@@ -35,12 +35,14 @@ cd worker && npm install && npx wrangler dev --remote   # API on :8787 (Workers 
 ## Deploy
 
 - Site: push to `main`; GitHub Pages serves `docs/` at `https://moyunxiang.com/vocab/`.
-  After changing JS/CSS, bump the `?v=` in `docs/index.html`. Data files are versioned automatically
+  After changing JS/CSS run `python3 build/bump.py` (stamps one version on index.html and every module import). Data files are versioned automatically
   through `docs/data/version.json`.
-- API: `cd worker && npx wrangler deploy` (route `moyunxiang.com/vocab/api/*`). The model chain is the
+- API: `cd worker && npx wrangler deploy` (custom domain `vocab-api.moyunxiang.com`; moyunxiang.com itself is DNS-only to GitHub, so a route on it would never run). The model chain is the
   `MODELS` var in `wrangler.toml`.
 
 ## API
+
+Base URL: `https://vocab-api.moyunxiang.com` (CORS allows moyunxiang.com and localhost).
 
 | Method | Path | Body / query | Notes |
 |---|---|---|---|
@@ -50,7 +52,7 @@ cd worker && npm install && npx wrangler dev --remote   # API on :8787 (Workers 
 | POST | `/vocab/api/story` | `{words, zh}` | story using 2–8 given words |
 | GET | `/vocab/api/lookup?q=` | Chinese, ≤ 40 chars | English candidates |
 
-Per-IP rate limits: 8/min for generation, 30/min for explain/lookup. Inputs are capped (300 Chinese
+Per-IP rate limits (approximate, per Cloudflare location): 8/min for generation, 30/min for explain/lookup. Inputs are capped (300 Chinese
 characters) and never logged.
 
 ## Data licences

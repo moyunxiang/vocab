@@ -1,8 +1,8 @@
 // 词根浏览 / 词根页 / 单词页 / 查词 / 生词本
-import { api } from '../api.js';
-import { loadRoots, getWord, getWords, loadIndex, lemmatize } from '../data.js';
-import * as store from '../store.js';
-import { esc, $, $$, toast, cardHTML, loadExplain, LIST_LABEL, dueLabel } from '../ui.js';
+import { api } from '../api.js?v=fb6fd0b9';
+import { loadRoots, getWord, getWords, loadIndex, lemmatize } from '../data.js?v=fb6fd0b9';
+import * as store from '../store.js?v=fb6fd0b9';
+import { esc, $, $$, toast, cardHTML, loadExplain, LIST_LABEL, dueLabel } from '../ui.js?v=fb6fd0b9';
 
 const TYPE_LABEL = { p: '前缀', r: '词根', s: '后缀' };
 const plain = (zh) => (zh || '').replace(/^[a-z]+\.\s*/, '');

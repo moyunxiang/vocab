@@ -1,10 +1,10 @@
 // Hash router.
-import { $, $$, esc } from './ui.js';
-import * as store from './store.js';
-import { home } from './views/home.js';
-import { learn, review, practice } from './views/learn.js';
-import { gen } from './views/gen.js';
-import { roots, rootPage, wordPage, search, book } from './views/browse.js';
+import { $, $$, esc } from './ui.js?v=fb6fd0b9';
+import * as store from './store.js?v=fb6fd0b9';
+import { home } from './views/home.js?v=fb6fd0b9';
+import { learn, review, practice } from './views/learn.js?v=fb6fd0b9';
+import { gen } from './views/gen.js?v=fb6fd0b9';
+import { roots, rootPage, wordPage, search, book } from './views/browse.js?v=fb6fd0b9';
 
 const routes = [
   [/^\/?$/, home, 'home'],
