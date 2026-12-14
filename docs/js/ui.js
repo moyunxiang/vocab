@@ -92,6 +92,9 @@ function highlight(sentence, w) {
   return esc(sentence).replace(re, '<mark>$1</mark>');
 }
 
+const blk = (title, body, note = '', attrs = '') =>
+  `<div class="blk"${attrs}><div class="k"><span class="t">${title}</span>${note ? `<span class="note">${note}</span>` : ''}</div><div class="b">${body}</div></div>`;
+
 /** Full word card (static data). AI section is filled by loadExplain(). */
 export function cardHTML(d, { compact = false } = {}) {
   const c = store.card(d.w);
@@ -102,29 +105,25 @@ export function cardHTML(d, { compact = false } = {}) {
         .map(([k, v]) => `<span>${EX_LABEL[k] || k} <b>${esc(v)}</b></span>`)
         .join('')
     : '';
-  const seg = d.seg
-    ? `<div class="blk"><div class="k">词根拆解 <span class="note">规则拆分，仅供参考；点词素看同根词</span></div>${segHTML(d.seg)}</div>`
-    : '';
+  const seg = d.seg ? blk('词根拆解', segHTML(d.seg), '规则拆分，仅供参考；点词素看同根词') : '';
   const ant = d.ant?.length
-    ? `<div class="blk"><div class="k">反义词</div><div class="wl ant">${d.ant.map((a) => `<a href="#/w/${encodeURIComponent(a)}">${esc(a)}</a>`).join('')}</div></div>`
+    ? blk('反义词', `<div class="wl ant">${d.ant.map((a) => `<a href="#/w/${encodeURIComponent(a)}">${esc(a)}</a>`).join('')}</div>`)
     : '';
   const syn = d.syn?.length
-    ? `<div class="blk"><div class="k">近义词</div><div class="wl">${d.syn.map((a) => `<a href="#/w/${encodeURIComponent(a)}">${esc(a)}</a>`).join('')}</div></div>`
+    ? blk('近义词', `<div class="wl">${d.syn.map((a) => `<a href="#/w/${encodeURIComponent(a)}">${esc(a)}</a>`).join('')}</div>`)
     : '';
   const wnex = d.wnex?.length
-    ? `<div class="blk"><div class="k">例句（WordNet）</div><ul class="exl">${d.wnex.map((e) => `<li><div class="e">${highlight(e, d.w)}</div></li>`).join('')}</ul></div>`
+    ? blk('例句', `<ul class="exl">${d.wnex.map((e) => `<li><div class="e">${highlight(e, d.w)}</div></li>`).join('')}</ul>`, 'WordNet')
     : '';
   return `
     <div class="whead"><div class="w">${esc(d.w)}</div>${d.ph ? `<div class="ph">/${esc(d.ph)}/</div>` : ''}${sayButtons(d.w)}</div>
     <div class="badges">${badges}${status}</div>
     <ul class="zh">${d.zh.map((z) => `<li>${esc(z)}</li>`).join('')}</ul>
     ${!compact && d.en?.length ? `<div class="enDef en">${esc(d.en[0])}</div>` : ''}
-    ${ex ? `<div class="blk"><div class="k">词形变化</div><div class="forms">${ex}</div></div>` : ''}
-    ${seg}${ant}${syn}${wnex}
-    <div class="blk ai" data-ai="${esc(d.w)}">
-      <div class="k">AI 深度解析 <span class="note">词源 · 记忆钩子 · 三类场景例句 · 近义辨析</span></div>
-      <div class="ai-body"><button class="btn ghost small" data-explain="${esc(d.w)}">生成解析</button></div>
-    </div>`;
+    ${seg}${ant}
+    ${blk('AI 深度解析', `<div class="ai-body"><button class="btn ghost small" data-explain="${esc(d.w)}">生成解析</button></div>`, '词源 · 记忆钩子 · 日常/学术/考试场景例句 · 近义辨析', ` data-ai="${esc(d.w)}"`)}
+    ${syn}${wnex}
+    ${ex ? blk('词形变化', `<div class="forms">${ex}</div>`) : ''}`;
 }
 
 export function dueLabel(due) {

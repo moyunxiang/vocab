@@ -1,7 +1,7 @@
-// Calls to the Cloudflare Worker at /vocab/api/*. Override with ?api=<base> (saved) for local dev.
+// Calls to the Cloudflare Worker (vocab-api.moyunxiang.com). Override with ?api=<base> (saved) for local dev.
 const qs = new URLSearchParams(location.search);
 if (qs.has('api')) localStorage.setItem('vocab.api', qs.get('api'));
-const BASE = localStorage.getItem('vocab.api') || '/vocab/api';
+const BASE = localStorage.getItem('vocab.api') || 'https://vocab-api.moyunxiang.com/vocab/api';
 
 async function call(path, opts = {}) {
   let r;

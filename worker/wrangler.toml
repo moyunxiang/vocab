@@ -3,22 +3,24 @@ main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
 
-# Same domain as the GitHub Pages site, so the page calls /vocab/api/* with no CORS.
-# Everything else under /vocab/* falls through to GitHub Pages.
+# moyunxiang.com itself is DNS-only (grey cloud) straight to GitHub Pages, so a route on it
+# would never run. The API gets its own proxied subdomain instead; the page calls it with CORS.
 [[routes]]
-pattern = "moyunxiang.com/vocab/api/*"
-zone_name = "moyunxiang.com"
+pattern = "vocab-api.moyunxiang.com"
+custom_domain = true
 
 [ai]
 binding = "AI"
 
 [vars]
-# Fallback chain: the first model that returns valid JSON wins.
-MODELS = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+# Fallback chain: the first model that returns valid JSON wins. Measured 2026-12-14 on one
+# IELTS paragraph: gpt-oss-120b 18s (best wording), gpt-oss-20b 12s, llama-3.3-70b 6s (thin, 1 keyword),
+# qwen3.8-27b failed twice (118s).
+MODELS = "@cf/openai/gpt-oss-120b,@cf/openai/gpt-oss-20b,@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 
 [[kv_namespaces]]
 binding = "CACHE"
-id = "REPLACE_WITH_KV_ID"
+id = "7d734115b8ae482698f1a1c78cb0eab0"
 
 # Per-IP limits (per Cloudflare location, approximate).
 [[ratelimits]]

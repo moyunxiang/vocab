@@ -59,7 +59,7 @@ export async function rootPage(view, key) {
   const D = await getWords(r.words);
   const learned = r.words.filter((w) => store.isLearned(w)).length;
   view.innerHTML = `
-    <div style="margin-top:22px"><a class="link muted" href="#/roots?t=${r.type}">← ${TYPE_LABEL[r.type]}</a></div>
+    <div><a class="link" href="#/roots?t=${r.type}">← ${TYPE_LABEL[r.type]}</a></div>
     <div class="rhead" style="margin-top:10px">
       <div class="f t-${r.type}">${esc(r.forms.join(' / '))}</div>
       <div class="m">${esc(r.zh)} <span class="muted en">${esc(r.en)}</span></div>
@@ -95,16 +95,36 @@ export async function wordPage(view, w) {
       <a class="link" href="#/search?q=${encodeURIComponent(w)}">去查词</a></div>`;
     return;
   }
+  // sidebar: families of the word's roots (Vocabulary.com "word family" / Oxford "nearby words")
+  const R = await loadRoots();
+  const segKeys = (t) => (d.seg || []).filter((s) => s[1] === t).map((s) => s[2]).filter((k) => R[k]);
+  const famKeys = segKeys('r').length ? segKeys('r') : segKeys('p').slice(0, 1); // roots first; prefix families are noisy
+  const famWords = [...new Set(famKeys.flatMap((k) => R[k].words.filter((x) => x !== w).slice(0, 8)))];
+  const FD = await getWords(famWords);
+  const side = () => `<aside class="side">
+      ${famKeys
+        .map((k) => {
+          const r = R[k];
+          const ws = r.words.filter((x) => x !== w && FD[x]).slice(0, 8);
+          return ws.length
+            ? `<div class="sbox"><h3>同根词 · ${esc(r.forms[0])}（${esc(r.zh)}）</h3><div class="in">${ws
+                .map((x) => `<a href="#/w/${encodeURIComponent(x)}"><b>${esc(x)}</b><span class="z">${esc(plain(FD[x].zh[0]).slice(0, 14))}</span></a>`)
+                .join('')}<a href="#/r/${encodeURIComponent(k)}" style="font-size:13px;margin-top:4px">全部 ${r.n} 个 →</a></div></div>`
+            : '';
+        })
+        .join('')}
+      <div class="sbox"><h3>所在词表</h3><div class="in">${d.lists.map((l) => `<span>${LIST_LABEL[l] || l}</span>`).join('')}</div></div>
+    </aside>`;
   const render = () => {
     const c = store.card(w);
-    view.innerHTML = `<div style="margin-top:22px" class="card">${cardHTML(d)}</div>
-      <div class="actions">
+    view.innerHTML = `<div class="wpage"><div><div class="card">${cardHTML(d)}</div>
+      <div class="wbar">
         <button class="btn" id="bk">${store.inBook(w) ? '★ 在生词本里' : '☆ 加入生词本'}</button>
         ${c ? '' : '<button class="btn ghost" id="lq">加入学习</button>'}
         <button class="btn ghost" id="ms">${c?.m ? '取消「已掌握」' : '标为已掌握'}</button>
         ${c ? '<button class="btn ghost" id="rs">重置进度</button>' : ''}
         <a class="btn ghost" href="#/gen?words=${encodeURIComponent(w)}">用它造一段话</a>
-      </div>`;
+      </div></div>${side()}</div>`;
     $('#bk', view).addEventListener('click', () => {
       store.toggleBook(w);
       render();
@@ -221,7 +241,7 @@ export async function book(view) {
             .map(([w]) => w);
     const D = await getWords(words.slice(0, 500));
     view.innerHTML = `
-      <div class="tbl-tools" style="margin-top:22px">
+      <div class="tbl-tools">
         <div class="chips" id="tabs">
           <button data-t="book">生词本 <small>${Object.keys(S.book).length}</small></button>
           <button data-t="learning">学习中 <small>${Object.values(S.cards).filter((c) => !c.m).length}</small></button>

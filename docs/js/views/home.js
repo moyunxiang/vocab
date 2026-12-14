@@ -21,6 +21,9 @@ export async function home(view) {
   const recentD = await getWords(recent);
 
   view.innerHTML = `
+    <div class="hero">
+    <h1>背单词，也弄清它为什么是这个意思</h1>
+    <p>词根拆解 · 反义词 · 应用场景 · 输入中文生成英文短文</p>
     <div class="lists">
       ${meta
         .map((m, i) => {
@@ -32,6 +35,7 @@ export async function home(view) {
           </button>`;
         })
         .join('')}
+    </div>
     </div>
     <div class="stats">
       <div class="stat"><div class="k">今日新词</div><div class="v">${tl.n}<small>/ ${goal}</small></div></div>
@@ -45,29 +49,29 @@ export async function home(view) {
       <a class="btn ghost" href="#/practice">小测验</a>
       <span class="spacer"></span>
       <label class="row muted" style="font-size:13px;gap:6px">每天
-        <select id="goal" class="btn ghost small" style="padding:4px 8px">${[10, 15, 20, 30, 40, 50, 80]
+        <select id="goal" class="btn ghost small">${[10, 15, 20, 30, 40, 50, 80]
           .map((n) => `<option ${n === goal ? 'selected' : ''}>${n}</option>`)
           .join('')}</select> 个新词</label>
       <label class="row muted" style="font-size:13px;gap:6px">顺序
-        <select id="ord" class="btn ghost small" style="padding:4px 8px">${[['freq', '常用优先'], ['hard', '难词优先'], ['random', '打乱']]
+        <select id="ord" class="btn ghost small">${[['freq', '常用优先'], ['hard', '难词优先'], ['random', '打乱']]
           .map(([v, l]) => `<option value="${v}" ${st.order === v ? 'selected' : ''}>${l}</option>`)
           .join('')}</select></label>
       <label class="row muted" style="font-size:13px;gap:6px">发音
-        <select id="acc" class="btn ghost small" style="padding:4px 8px">
+        <select id="acc" class="btn ghost small">
           <option value="us" ${st.accent === 'us' ? 'selected' : ''}>美音</option>
           <option value="uk" ${st.accent === 'uk' ? 'selected' : ''}>英音</option></select></label>
     </div>
 
     <div class="teaser">
-      <a class="tcard" style="--c:var(--red)" href="#/gen">
+      <a class="tcard" style="--c:#c2372a" href="#/gen">
         <div class="eyebrow">Generate</div><h3>输入中文，生成英文短文</h3>
         <p>写下想表达的意思，按词表难度生成一段地道英文；生词高亮，点一下就能看词根、加入复习。</p>
         <span class="go">去试试 →</span></a>
-      <a class="tcard" style="--c:var(--amber)" href="#/roots">
+      <a class="tcard" style="--c:#a86200" href="#/roots">
         <div class="eyebrow">Roots</div><h3>按词根成串记</h3>
         <p>spect = 看：inspect、prospect、spectator…… 一个词根带出一族词，可整族加入学习。</p>
         <span class="go">浏览词根 →</span></a>
-      <a class="tcard" style="--c:var(--green)" href="#/gen?mode=upgrade">
+      <a class="tcard" style="--c:#2a7d3c" href="#/gen?mode=upgrade">
         <div class="eyebrow">Upgrade</div><h3>翻译升级</h3>
         <p>一句中文，给出「四级写法」和「高分写法」对照，逐个说明换词的理由。</p>
         <span class="go">升级一句 →</span></a>
@@ -80,7 +84,7 @@ export async function home(view) {
           .map((w) => `<a class="wchip" href="#/w/${encodeURIComponent(w)}"><b>${esc(w)}</b><span>${esc((recentD[w].zh[0] || '').replace(/^[a-z]+\.\s*/, ''))}</span></a>`)
           .join('')}</div></section>`
       : `<section class="sec"><div class="sec-h"><h2>怎么用</h2></div>
-        <ol style="margin:0;padding-left:20px;color:var(--ink-2);line-height:1.9">
+        <ol class="howto">
           <li>上面选一个词表，点「学新词」。每个词先想意思，再看释义、词根拆解、反义词和例句，自评「认识 / 模糊 / 不认识」。</li>
           <li>系统按遗忘曲线（SM-2）安排复习，每天回来先清「待复习」。</li>
           <li>「生成」里输入中文，得到含本词表生词的英文短文，在语境里再见一遍这些词。</li>

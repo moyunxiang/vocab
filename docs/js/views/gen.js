@@ -189,7 +189,7 @@ export async function gen(view, _, params) {
         const lemma = await lemmatize(t);
         const info = lemma && idx.get(lemma);
         const isKw = lemma && kw.has(lemma);
-        const inList = lemma && list.has(lemma) && info && info.i >= 1800;
+        const inList = lemma && list.has(lemma) && info && info.i >= 3000; // skip the ~3000 most common words
         if (lemma && (isKw || inList)) {
           found.set(lemma, { isKw });
           const known = store.isLearned(lemma);

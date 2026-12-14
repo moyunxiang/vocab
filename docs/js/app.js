@@ -1,5 +1,6 @@
 // Hash router.
 import { $, $$, esc } from './ui.js';
+import * as store from './store.js';
 import { home } from './views/home.js';
 import { learn, review, practice } from './views/learn.js';
 import { gen } from './views/gen.js';
@@ -43,6 +44,28 @@ async function render() {
   }
   view.innerHTML = '<div class="empty">没有这个页面。<a class="link" href="#/">回首页</a></div>';
 }
+
+// one-click colour schemes, applied in place (no reload, scroll position kept)
+function paintTheme() {
+  const t = store.settings().theme || 'vc';
+  document.documentElement.dataset.theme = t;
+  $$('#themes button').forEach((b) => b.classList.toggle('on', b.dataset.theme === t));
+}
+$('#themes').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-theme]');
+  if (!b) return;
+  store.setSetting('theme', b.dataset.theme);
+  paintTheme();
+});
+paintTheme();
+
+$('#gsearch').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = $('#gq').value.trim();
+  if (!q) return;
+  location.hash = /^[a-zA-Z][a-zA-Z' -]*$/.test(q) && !q.includes(' ') ? `#/w/${encodeURIComponent(q.toLowerCase())}` : `#/search?q=${encodeURIComponent(q)}`;
+  $('#gq').blur();
+});
 
 addEventListener('hashchange', render);
 render();

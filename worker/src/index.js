@@ -1,7 +1,7 @@
 // Cloudflare Worker for moyunxiang.com/vocab — the AI half of the vocabulary site.
 //
-// Routes (bound in wrangler.toml to `moyunxiang.com/vocab/api/*`; the static site at
-// /vocab/ is GitHub Pages, so the page calls these same-origin):
+// Served at https://vocab-api.moyunxiang.com (custom domain in wrangler.toml); the static site at
+// moyunxiang.com/vocab/ is GitHub Pages and calls these with CORS. The /vocab/api prefix is optional:
 //   GET  /vocab/api/health
 //   GET  /vocab/api/explain?w=<word>      roots / etymology / memory hook / scene examples
 //                                         (cached in KV forever, one generation per word)
@@ -110,11 +110,34 @@ function parseJsonLoose(text) {
   const a = t.indexOf('{');
   const b = t.lastIndexOf('}');
   if (a < 0 || b <= a) return null;
+  const body = t.slice(a, b + 1);
   try {
-    return JSON.parse(t.slice(a, b + 1));
+    return JSON.parse(body);
+  } catch {}
+  try {
+    return JSON.parse(escapeControlInStrings(body));
   } catch {
     return null;
   }
+}
+
+// Models often put raw newlines / tabs inside JSON strings (e.g. multi-paragraph stories).
+function escapeControlInStrings(s) {
+  let out = '';
+  let inStr = false;
+  let esc = false;
+  for (const ch of s) {
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === '\\') esc = true;
+      else if (ch === '"') inStr = false;
+      else if (ch === '\n') { out += '\\n'; continue; }
+      else if (ch === '\r') continue;
+      else if (ch === '\t') { out += '\\t'; continue; }
+    } else if (ch === '"') inStr = true;
+    out += ch;
+  }
+  return out;
 }
 
 // Run the prompt through the model chain until one returns JSON that passes `check`.
@@ -127,21 +150,27 @@ async function askModel(env, system, user, check, maxTokens = 1400) {
   for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await env.AI.run(model, {
+        const input = {
           messages: [
             { role: 'system', content: system },
             { role: 'user', content: user },
           ],
           max_tokens: maxTokens,
           temperature: attempt === 0 ? 0.6 : 0.3,
-        });
-        const data = parseJsonLoose(extractText(res));
+        };
+        if (/gpt-oss/.test(model)) input.reasoning = { effort: 'low' }; // short tasks; cuts latency
+        const res = await env.AI.run(model, input);
+        const text = extractText(res);
+        const data = parseJsonLoose(text);
         const ok = data && check(data);
         if (ok) return { data: ok, model };
+        // diagnostics only: model, sizes and response shape; never the user's input
+        console.log(`reject ${model} try${attempt}: finish=${res?.choices?.[0]?.finish_reason} text=${text.length} json=${!!data} keys=${Object.keys(res || {}).join('|')} tail=${JSON.stringify(text.slice(-60))}`);
         lastErr = new Error('bad_json');
       } catch (e) {
         lastErr = e;
         const msg = String(e && e.message);
+        console.log(`error ${model}: ${msg.slice(0, 160)}`);
         // daily free allocation exhausted -> no point trying other models
         if (/4006|neurons|quota|allocation/i.test(msg)) {
           throw new HttpError(503, '今天的免费 AI 额度用完了，明天再来；不依赖 AI 的功能照常可用', 'quota');
@@ -158,18 +187,21 @@ async function askModel(env, system, user, check, maxTokens = 1400) {
 const str = (x, max = 4000) => (typeof x === 'string' ? x.trim().slice(0, max) : '');
 const arr = (x, n) => (Array.isArray(x) ? x.slice(0, n) : []);
 
+// models like U+2011 (non-breaking hyphen) and curly quotes; the page tokenises plain ASCII
+const normPunct = (t) => t.replace(/[\u2010-\u2015]/g, (c) => (c === '\u2014' || c === '\u2015' ? '\u2014' : '-')).replace(/[\u2018\u2019]/g, "'");
+
 function checkPassage(d) {
-  const en = str(d.en, 3000);
+  const en = normPunct(str(d.en, 3000));
   if (en.split(/\s+/).length < 20) return null;
   return {
     title: str(d.title, 120),
     en,
     zh: str(d.zh, 3000),
     keywords: arr(d.keywords, 16)
-      .map((k) => ({ word: str(k.word, 40).toLowerCase(), zh: str(k.zh, 60), note: str(k.note, 120) }))
+      .map((k) => ({ word: normPunct(str(k.word, 40)).toLowerCase(), zh: str(k.zh, 60), note: str(k.note, 120) }))
       .filter((k) => k.word),
     phrases: arr(d.phrases, 10)
-      .map((p) => ({ en: str(p.en, 80), zh: str(p.zh, 80) }))
+      .map((p) => ({ en: normPunct(str(p.en, 80)), zh: str(p.zh, 80) }))
       .filter((p) => p.en),
   };
 }
@@ -232,7 +264,8 @@ function generatePrompt({ zh, level, style, length, words }) {
     `The learner describes, in Chinese, what they want to say:\n"""${zh}"""\n\n` +
     `Write ${STYLES[style] || STYLES.daily} in English that expresses this idea, about ${target} words, ` +
     `pitched at ${LEVELS[level] || LEVELS.ielts} level: use 6-10 genuinely useful vocabulary items of that level, ` +
-    `but keep it idiomatic and natural, never a word list in disguise.${must}\n\n` +
+    `but keep it idiomatic and natural, never a word list in disguise. ` +
+    `Do not invent statistics, studies, quotes or named sources; if an example helps, make it clearly hypothetical or everyday.${must}\n\n` +
     'Return JSON with exactly these keys:\n' +
     '{"title": short English title,\n' +
     ' "en": the English text (plain text, paragraphs separated by \\n),\n' +
@@ -304,7 +337,7 @@ async function handleGenerate(request, env) {
     length: LENGTHS[body.length] ? body.length : 'medium',
     words: parseWords(body.words),
   };
-  const { data, model } = await askModel(env, SYS_BASE, generatePrompt(args), checkPassage, 1800);
+  const { data, model } = await askModel(env, SYS_BASE, generatePrompt(args), checkPassage, 2600);
   return json({ ...data, model });
 }
 
@@ -325,7 +358,7 @@ async function handleStory(request, env) {
   if (words.length < 2) throw new HttpError(400, '至少选 2 个词');
   const zh = cleanText(body.zh || '', 100);
   if (zh === null) throw new HttpError(400, '主题太长了，最多 100 字');
-  const { data, model } = await askModel(env, SYS_BASE, storyPrompt({ zh, words }), checkPassage, 1600);
+  const { data, model } = await askModel(env, SYS_BASE, storyPrompt({ zh, words }), checkPassage, 2600);
   return json({ ...data, model });
 }
 
@@ -338,7 +371,7 @@ async function handleExplain(url, request, env) {
     if (hit) return json({ ...hit, cached: true }, 200, { 'cache-control': 'public, max-age=86400' });
   }
   await limit(env.RL_EXPLAIN, request);
-  const { data, model } = await askModel(env, SYS_BASE, explainPrompt(w), checkExplain, 1600);
+  const { data, model } = await askModel(env, SYS_BASE, explainPrompt(w), checkExplain, 2400);
   const out = { word: w, ...data, model, at: new Date().toISOString().slice(0, 10) };
   if (env.CACHE) await env.CACHE.put(key, JSON.stringify(out));
   return json({ ...out, cached: false });
@@ -352,8 +385,8 @@ async function handleLookup(url, request, env) {
   return json({ ...data, model });
 }
 
-// Local development only: the production page is same-origin and needs no CORS.
-const DEV_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+// The site (moyunxiang.com/vocab/) calls this API on vocab-api.moyunxiang.com; localhost is for dev.
+const DEV_ORIGIN = /^(https:\/\/(www\.)?moyunxiang\.com|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
 
 export default {
   async fetch(request, env) {
