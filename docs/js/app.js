@@ -1,10 +1,11 @@
 // Hash router.
-import { $, $$, esc } from './ui.js?v=fb6fd0b9';
-import * as store from './store.js?v=fb6fd0b9';
-import { home } from './views/home.js?v=fb6fd0b9';
-import { learn, review, practice } from './views/learn.js?v=fb6fd0b9';
-import { gen } from './views/gen.js?v=fb6fd0b9';
-import { roots, rootPage, wordPage, search, book } from './views/browse.js?v=fb6fd0b9';
+import { $, $$, esc } from './ui.js?v=8d60578a';
+import { attachSuggest } from './suggest.js?v=8d60578a';
+import * as store from './store.js?v=8d60578a';
+import { home } from './views/home.js?v=8d60578a';
+import { learn, review, practice } from './views/learn.js?v=8d60578a';
+import { gen } from './views/gen.js?v=8d60578a';
+import { roots, rootPage, wordPage, search, book } from './views/browse.js?v=8d60578a';
 
 const routes = [
   [/^\/?$/, home, 'home'],
@@ -66,6 +67,8 @@ $('#gsearch').addEventListener('submit', (e) => {
   location.hash = /^[a-zA-Z][a-zA-Z' -]*$/.test(q) && !q.includes(' ') ? `#/w/${encodeURIComponent(q.toLowerCase())}` : `#/search?q=${encodeURIComponent(q)}`;
   $('#gq').blur();
 });
+
+attachSuggest($('#gsearch'), $('#gq'));
 
 addEventListener('hashchange', render);
 render();

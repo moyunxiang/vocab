@@ -62,7 +62,8 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--rule);border-b
 .nav a{padding:6px 12px;font-size:14px;opacity:.85;border-radius:6px;font-weight:600}
 .nav a.on{opacity:1;background:rgba(255,255,255,.16)}
 @media (hover:hover){.nav a:hover{opacity:1;background:rgba(255,255,255,.1)}}
-.gsearch{flex:1;min-width:200px;display:flex;background:#fff;border-radius:999px;overflow:hidden;max-width:420px;margin-left:auto}
+.gsearch{flex:1;min-width:200px;display:flex;background:#fff;border-radius:999px;max-width:420px;margin-left:auto;position:relative}
+.gsearch button{border-radius:0 999px 999px 0}
 [data-theme=cam] .gsearch,[data-theme=wn] .gsearch{border-radius:3px}
 .gsearch input{flex:1;border:0;outline:0;padding:8px 16px;font-size:15px;color:#1b1f29;background:transparent;min-width:0}
 .gsearch button{padding:0 14px;color:var(--bar)}
@@ -331,6 +332,18 @@ select.btn{appearance:auto}
 @media (hover:hover){a.wrow:hover .w{text-decoration:underline;text-underline-offset:3px}}
 .search{display:flex;gap:8px}
 .tbl-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+
+/* ——— 搜索提示 ——— */
+.suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;color:#1b1f29;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);overflow:hidden;z-index:25;border:1px solid var(--rule)}
+[data-theme=cam] .suggest,[data-theme=wn] .suggest{border-radius:3px}
+.sg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:8px 14px;font-size:14px}
+.sg b{font-family:var(--word);font-weight:400;font-size:15.5px}
+.sg b u{text-decoration:none;font-weight:700}
+.sg span{color:#7c8392;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg i{font-style:normal;color:var(--green);font-size:12px}
+.sg.on,.sg:hover{background:var(--accent-soft)}
+[data-theme=wn] .sg.on,[data-theme=wn] .sg:hover{background:#f0f0f0}
+.sg-empty{padding:10px 14px;font-size:13px;color:#7c8392}
 
 /* ——— 弹出卡 / 提示 ——— */
 .pop{position:fixed;z-index:20;width:min(360px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--rule);border-top:4px solid var(--bar);border-radius:var(--radius);padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.18)}

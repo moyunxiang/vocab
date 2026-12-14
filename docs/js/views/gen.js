@@ -1,8 +1,8 @@
 // 生成：中文 -> 英文短文（主）；翻译升级；用我的词编故事。
-import { api } from '../api.js?v=fb6fd0b9';
-import { loadIndex, lemmatize, loadList, loadListMeta } from '../data.js?v=fb6fd0b9';
-import * as store from '../store.js?v=fb6fd0b9';
-import { esc, $, $$, toast, showPop, tts, stopSpeak, LIST_LABEL } from '../ui.js?v=fb6fd0b9';
+import { api } from '../api.js?v=8d60578a';
+import { loadIndex, lemmatize, loadList, loadListMeta } from '../data.js?v=8d60578a';
+import * as store from '../store.js?v=8d60578a';
+import { esc, $, $$, toast, showPop, tts, stopSpeak, LIST_LABEL } from '../ui.js?v=8d60578a';
 
 const STYLES = [
   ['daily', '日常'],

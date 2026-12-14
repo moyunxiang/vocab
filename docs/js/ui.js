@@ -1,7 +1,7 @@
 // Shared UI helpers: escaping, toast, pronunciation, word-card rendering, popover.
-import { api } from './api.js?v=fb6fd0b9';
-import { getWord, loadIndex } from './data.js?v=fb6fd0b9';
-import * as store from './store.js?v=fb6fd0b9';
+import { api } from './api.js?v=8d60578a';
+import { getWord, loadIndex } from './data.js?v=8d60578a';
+import * as store from './store.js?v=8d60578a';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
